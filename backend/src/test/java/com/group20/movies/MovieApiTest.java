@@ -14,7 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:movies-test")
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:movies-test","group20.sample-reviews=false"})
 @AutoConfigureMockMvc
 class MovieApiTest {
     @Autowired
@@ -137,15 +137,45 @@ class MovieApiTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.error").value("FORBIDDEN"));
         http.perform(delete(route).session(other)).andExpect(status().isForbidden());
+        String vote = "/api/reviews/" + json.readTree(review).path("id").asLong() + "/useful";
+        http.perform(put(vote).session(other)).andExpect(jsonPath("$.total").value(1));
+        http.perform(put(vote).session(other)).andExpect(jsonPath("$.total").value(1));
+        http.perform(delete(vote).session(other)).andExpect(jsonPath("$.total").value(0));
         http.perform(delete(route).session(author)).andExpect(status().isNoContent());
         http.perform(get("/api/movies/6/reviews")).andExpect(jsonPath("$.total").value(0));
     }
 
+    @Test
+    void verifiesReservationsAndCollection() throws Exception {
+        var a = login("demo1");
+        var b = login("demo2");
+        var route = "/api/shows/231/seats/8?city=上海&slot=14:00";
+        http.perform(put(route).session(a)).andExpect(status().isNoContent());
+        http.perform(put(route).session(b)).andExpect(status().isConflict());
+        http.perform(delete(route).session(b)).andExpect(status().isNoContent());
+        http.perform(get("/api/shows/231/seats?city=上海&slot=14:00").session(a))
+            .andExpect(jsonPath("$[0].mine").value(true));
+        http.perform(delete(route).session(a)).andExpect(status().isNoContent());
+        http.perform(put("/api/movies/1/status").session(a).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"status\":\"WANT\"}")).andExpect(status().isOk());
+        http.perform(get("/api/me/films").session(a)).andExpect(jsonPath("$[0].status").value("WANT"));
+    }
+
+    @Test
+    void missingChallengePreventsLogin() throws Exception {
+        http.perform(post("/api/session").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"demo1\",\"password\":\"demo123\"}")).andExpect(status().isBadRequest());
+    }
+
     private MockHttpSession login(String username) throws Exception {
-        var request = http.perform(post("/api/session").contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"username":"%s","password":"demo123"}
-                                """.formatted(username)))
+        var issued = http.perform(get("/api/session/challenge")).andExpect(status().isOk()).andReturn();
+        var session = (MockHttpSession) issued.getRequest().getSession(false);
+        var board = new tools.jackson.databind.json.JsonMapper()
+                .readValue(issued.getResponse().getContentAsByteArray(), ShapeChallenge.Board.class);
+        var selection = board.prompt().stream().map(board.tiles()::indexOf).toList();
+        var request = http.perform(post("/api/session").session(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(new tools.jackson.databind.json.JsonMapper().writeValueAsBytes(
+                            new SessionController.Credentials(username, "demo123", board.id(), selection, "password"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.user.passwordHash").doesNotExist())
                 .andReturn().getRequest();

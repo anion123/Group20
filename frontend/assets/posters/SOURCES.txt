@@ -1,0 +1,13 @@
+Course demonstration assets. Numeric filenames refer to the local catalogue ID.
+The Group20 reference screenshots of Douban Movies supplied the poster crops, 2025 banner, ad artwork, login phone illustration, cast and still strips. The screenshots were contributed by the team. Original site: https://movie.douban.com/
+The following ten additional images are from the corresponding film articles. Rights remain with their respective owners.
+212 https://upload.wikimedia.org/wikipedia/en/5/5b/Green_Book_%282018_poster%29.png
+213 https://upload.wikimedia.org/wikipedia/en/a/ab/La_La_Land_%28film%29.png
+215 https://upload.wikimedia.org/wikipedia/en/8/86/The_Silence_of_the_Lambs_poster.jpg
+222 https://upload.wikimedia.org/wikipedia/en/5/57/Life_of_Pi_2012_Poster.jpg
+223 https://upload.wikimedia.org/wikipedia/en/3/3a/Flipped_poster.jpg
+224 https://upload.wikimedia.org/wikipedia/en/1/1c/The_Grand_Budapest_Hotel.png
+226 https://upload.wikimedia.org/wikipedia/en/0/0b/Your_Name_poster.png
+228 https://upload.wikimedia.org/wikipedia/en/8/81/Poster-pursuithappyness.jpg
+229 https://upload.wikimedia.org/wikipedia/en/1/1c/The_Dark_Knight_%282008_film%29.jpg
+230 https://upload.wikimedia.org/wikipedia/en/6/6e/Contratiempo_poster.jpg

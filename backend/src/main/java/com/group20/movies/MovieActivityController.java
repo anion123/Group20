@@ -53,14 +53,14 @@ class MovieActivityController {
     @GetMapping("/reviews")
     MovieActivityRepository.ReviewPage reviews(@PathVariable int movieId,
             @RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "0") int stars, @RequestParam(defaultValue = "false") boolean mine,
+            @RequestParam(defaultValue = "0") int stars, @RequestParam(defaultValue = "false") boolean mine, @RequestParam(defaultValue="latest") String order,
             HttpServletRequest request) {
         checkMovie(movieId);
         if (page < 1 || size < 1 || size > 250 || !(stars == 0 || stars == 1 || stars == 3 || stars == 5)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "短评分页或星级筛选参数无效。");
         }
         Integer userId = mine ? SessionController.requireUser(request).id() : null;
-        return activity.reviews(movieId, page, size, stars, userId);
+        return activity.reviews(movieId, page, size, stars, userId, "hot".equals(order));
     }
 
     @GetMapping("/review")

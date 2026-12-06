@@ -41,3 +41,17 @@ CREATE TABLE IF NOT EXISTS review (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     UNIQUE (movie_id, user_id)
 );
+
+CREATE TABLE IF NOT EXISTS reservation (
+  movie_id INTEGER NOT NULL REFERENCES movie(id),
+  city VARCHAR(10) NOT NULL,
+  slot VARCHAR(5) NOT NULL,
+  seat INTEGER NOT NULL CHECK (seat BETWEEN 1 AND 24),
+  user_id INTEGER NOT NULL REFERENCES app_user(id),
+  PRIMARY KEY(movie_id, city, slot, seat)
+);
+CREATE TABLE IF NOT EXISTS review_vote (
+  review_id BIGINT NOT NULL REFERENCES review(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES app_user(id),
+  PRIMARY KEY(review_id,user_id)
+);

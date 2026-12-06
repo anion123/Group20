@@ -6,14 +6,24 @@
   const movieUrl = (movie) => `movie.html?id=${encodeURIComponent(movie.id)}`;
   const palette = ['#1e526d,#172431','#a0453d,#251928','#52643b,#202c2f','#a3733c,#3c2934','#2c6781,#162c46','#886857,#233944','#724a6e,#24283c'];
   const artStyle = (movie) => `background:linear-gradient(155deg,${palette[Number(movie.id) % palette.length]})`;
-  const poster = (movie, className = '') => `<a class="poster-art ${className}" style="${artStyle(movie)}" href="${movieUrl(movie)}" aria-label="查看${escapeHtml(movie.title)}的电影详情"><span>${escapeHtml(movie.title)}</span></a>`;
+  function cover(movie) {
+    const id = Number(movie.id);
+    if (!Number.isSafeInteger(id) || id < 1) return null;
+    return 'assets/posters/' + (id === 211 ? 203 : id) + '.jpg';
+  }
+  function poster(movie, className = '') {
+    const image = cover(movie);
+    const title = escapeHtml(movie.title);
+    return '<a class="poster-art ' + className + (image ? ' photographic' : '') + '" style="' + artStyle(movie) + '" href="' + movieUrl(movie) + '" aria-label="' + title + '">' +
+      (image ? '<img loading="lazy" src="' + image + '" alt="' + title + '">' : '<span>' + title + '</span>') + '</a>';
+  }
   const rating = (movie) => movie.originalRating == null ? '<span class="muted">暂无评分</span>' : `<span class="rating">★★★★★ <strong>${escapeHtml(movie.originalRating.toFixed(1))}</strong></span>`;
   const note = '<div class="demo-note">当前显示静态电影样例。启动 Java 服务后可登录、标记和发表短评。</div>';
 
   function header() {
     if (page === 'login') return;
     const active = (name) => page === name ? ' class="active" aria-current="page"' : '';
-    $('#site-header').innerHTML = `<div class="global-bar"><div class="global-inner"><div class="global-links"><a href="index.html">豆瓣</a><a href="index.html">读书</a><a href="index.html">电影</a><a href="index.html">音乐</a><a href="index.html">播客</a><a href="index.html">同城</a><a href="index.html">小组</a><a href="index.html">阅读</a><a href="index.html">FM</a><a href="index.html">时间</a><a href="index.html">豆品</a></div><div class="account-area"><a href="login.html">下载豆瓣客户端</a><span id="session-area"><a href="login.html">登录/注册</a></span></div></div></div><div class="site-top"><div class="site-top-inner"><a href="index.html" class="brand">豆瓣电影</a><form id="site-search" class="site-search" action="search.html" method="get"><input name="keyword" type="search" placeholder="搜索电影、电视剧、综艺、影人" aria-label="搜索电影" required><button type="submit" aria-label="搜索">⌕</button></form><div class="year-banner"><strong>2025</strong> 豆瓣<br>年度电影榜单</div></div></div><nav class="site-nav" aria-label="电影导航"><div class="site-nav-inner"><a href="index.html">我看</a><a href="showing.html"${active('showing')}>影讯&购票</a><a href="explore.html"${active('explore')}>选电影</a><a href="tv.html"${active('tv')}>选剧集</a><a href="chart.html"${active('chart')}>排行榜</a><a href="comments.html?movieId=6"${active('comments')}>影评</a><a href="chart.html">2025年度榜单</a><a href="chart.html">2025年度报告</a></div></nav>`;
+    $('#site-header').innerHTML = `<div class="global-bar"><div class="global-inner"><div class="global-links"><a href="https://www.douban.com" target="_blank" rel="noopener">豆瓣</a><a href="https://book.douban.com" target="_blank" rel="noopener">读书</a><a href="index.html">电影</a><a href="https://music.douban.com" target="_blank" rel="noopener">音乐</a><a href="https://www.douban.com/podcast/" target="_blank" rel="noopener">播客</a><a href="https://www.douban.com/location/" target="_blank" rel="noopener">同城</a><a href="https://www.douban.com/group/" target="_blank" rel="noopener">小组</a><a href="https://read.douban.com" target="_blank" rel="noopener">阅读</a><a href="https://douban.fm" target="_blank" rel="noopener">FM</a><a href="https://time.douban.com" target="_blank" rel="noopener">时间</a><a href="https://market.douban.com" target="_blank" rel="noopener">豆品</a></div><div class="account-area"><a href="https://www.douban.com/doubanapp/" target="_blank" rel="noopener">下载豆瓣客户端</a><span id="session-area"><a href="login.html">登录/注册</a></span></div></div></div><div class="site-top"><div class="site-top-inner"><a href="index.html" class="brand">豆瓣电影</a><form id="site-search" class="site-search" action="search.html" method="get"><input name="keyword" type="search" placeholder="搜索电影、电视剧、综艺、影人" aria-label="搜索电影" required><button type="submit" aria-label="搜索">⌕</button></form><div class="year-banner"><strong>2025</strong> 豆瓣<br>年度电影榜单</div></div></div><nav class="site-nav" aria-label="电影导航"><div class="site-nav-inner"><a href="collection.html">我看</a><a href="showing.html"${active('showing')}>影讯&购票</a><a href="explore.html"${active('explore')}>选电影</a><a href="tv.html"${active('tv')}>选剧集</a><a href="chart.html"${active('chart')}>排行榜</a><a href="https://movie.douban.com/review/best/" target="_blank" rel="noopener">影评</a><a href="https://movie.douban.com/annual/2025/" target="_blank" rel="noopener">2025年度榜单</a><a href="https://movie.douban.com/annual/2025/report/" target="_blank" rel="noopener">2025年度报告</a></div></nav>`;
     $('#site-footer').innerHTML = '<span>© 2026 Group20 · 豆瓣电影课程项目本地演示</span><span>原站参考：movie.douban.com</span>';
     loadSession();
   }
@@ -93,12 +103,12 @@
     }
   }
   function card(movie, showing = false) {
-    return `<article class="poster-card">${poster(movie)}<a class="poster-title" href="${movieUrl(movie)}">${escapeHtml(movie.title)}</a><div class="poster-meta">${movie.originalRating == null ? '暂无评分' : `★ ${escapeHtml(movie.originalRating.toFixed(1))}`}</div>${showing ? `<a class="poster-action" href="${movieUrl(movie)}">查看详情</a>` : ''}</article>`;
+    return `<article class="poster-card">${poster(movie)}<a class="poster-title" href="${movieUrl(movie)}">${escapeHtml(movie.title)}</a><div class="poster-meta">${movie.originalRating == null ? '暂无评分' : `★ ${escapeHtml(movie.originalRating.toFixed(1))}`}</div>${showing ? `<a class="poster-action" href="showing.html?film=${movie.id}">选座购票</a>` : ''}</article>`;
   }
   function rankList(items) { return items.map((movie) => `<li><a href="${movieUrl(movie)}">${escapeHtml(movie.title)}</a></li>`).join(''); }
 
   async function renderHome() {
-    const {movies,demo} = await getMovies({page:1,size:25});
+    const {movies,demo} = await getMovies({page:1,size:250});
     const all = movies.length ? movies : await getLocalMovies();
     const local = await getLocalMovies();
     const showing = local.filter((movie) => movie.releaseStatus === 'showing' && movie.mediaType === 'movie').slice(0,10);
@@ -117,6 +127,12 @@
     };
     drawPopular('all');
     $('#home-tv-grid').innerHTML = local.filter((movie) => movie.mediaType === 'tv').slice(0,10).map((movie) => card(movie)).join('');
+    document.querySelectorAll('[data-home-tv]').forEach(button => button.onclick = () => {
+      const kind = button.dataset.homeTv;
+      document.querySelectorAll('[data-home-tv]').forEach(item => item.classList.toggle('active',item===button));
+      $('#home-tv-grid').innerHTML = local.filter(item => item.mediaType==='tv' && (!kind || item.genres.includes(kind)))
+        .slice(0,10).map(item => card(item)).join('');
+    });
     document.querySelectorAll('[data-home-filter]').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('[data-home-filter]').forEach((tab) => tab.classList.remove('active')); button.classList.add('active'); drawPopular(button.dataset.homeFilter); }));
     $('#weekly-list').innerHTML = rankList(popular.slice(0,10));
   }
@@ -125,7 +141,8 @@
     if (demo) $('.main-column').insertAdjacentHTML('afterbegin', note);
     $('#chart-list').innerHTML = movies.length ? movies.map((movie) => `<article class="chart-item">${poster(movie)}<div class="chart-info"><a href="${movieUrl(movie)}">${escapeHtml(movie.title)}${movie.originalTitle ? ` / ${escapeHtml(movie.originalTitle)}` : ''}</a><p>${escapeHtml(movie.year)} / ${escapeHtml(movie.region)} / ${escapeHtml(movie.genres.join(' · '))} / ${escapeHtml(movie.director)}<br>${escapeHtml(movie.synopsis)}</p>${rating(movie)}</div></article>`).join('') : '<p>新片榜暂无数据，请等待 B 导入电影数据。</p>';
     $('#chart-weekly').innerHTML = rankList(movies.slice(0,10));
-    $('#box-office').innerHTML = rankList(movies.slice().reverse().slice(0,10));
+    const boxOffice = ['哥斯拉-0.0','戴帽子的猫','鼓手男孩','一切如你所见','罗摩衍那：传奇崛起','泥面人','荒野丛林','野马九号','编个丈夫','吉米'];
+    $('#box-office').innerHTML = boxOffice.map(title => '<li><a href="search.html?keyword='+encodeURIComponent(title)+'">'+escapeHtml(title)+'</a></li>').join('');
     $('#top-mini').innerHTML = top.slice(0,8).map((movie) => card(movie)).join('');
   }
   async function renderMovie() {
@@ -134,8 +151,16 @@
       const {movie,demo} = await getMovie(id);
       document.title = `${movie.title} · 豆瓣电影 Group20 本地演示`;
       const facts = [['导演',movie.director],['类型',movie.genres.join(' / ')],['制片国家/地区',movie.region],['上映年份',movie.year],['原名',movie.originalTitle || '—']];
-      $('#movie-content').innerHTML = `${demo ? note : ''}<h1 class="movie-title">${escapeHtml(movie.title)} <span>(${escapeHtml(movie.year)})</span></h1><div class="movie-summary">${poster(movie)}<div class="movie-facts">${facts.map(([key,value]) => `<div><b>${key}: </b>${escapeHtml(value)}</div>`).join('')}</div><div class="movie-score">豆瓣评分<div class="score-number">${movie.originalRating == null ? '—' : escapeHtml(movie.originalRating.toFixed(1))}</div><div class="score-stars">★★★★★</div><small>原站评分快照，仅供页面展示</small></div></div><div class="movie-actions"><button data-status="WANT" aria-pressed="false" type="button">想看</button><button data-status="WATCHED" aria-pressed="false" type="button">看过</button><span class="action-status" id="movie-status" role="status">尚未标记</span></div><section class="movie-section"><h2>${escapeHtml(movie.title)}的剧情简介 · · · · · ·</h2><p>${escapeHtml(movie.synopsis)}</p></section><section class="movie-section"><h2>演职员 · · · · · ·</h2><div class="cast-list"><div class="cast-person">${escapeHtml(movie.director)}</div><div class="cast-person">演员资料</div><div class="cast-person">演员资料</div></div></section><section class="movie-section"><h2>${escapeHtml(movie.title)}的预告片和图片 · · · · · ·</h2><div class="media-tiles"><a class="media-tile" href="comments.html?movieId=${encodeURIComponent(movie.id)}"><span>▶</span><small>预告片展示位</small></a><a class="media-tile alt" href="comments.html?movieId=${encodeURIComponent(movie.id)}"><span>▣</span><small>剧照展示位</small></a><a class="media-tile blue" href="comments.html?movieId=${encodeURIComponent(movie.id)}"><span>▣</span><small>海报展示位</small></a></div></section><section class="movie-section"><h2>喜欢这部电影的人也喜欢 · · · · · ·</h2><div id="movie-recommendations" class="poster-grid"></div></section><section class="movie-section"><h2>${escapeHtml(movie.title)}的短评 · · · · · · <a href="comments.html?movieId=${encodeURIComponent(movie.id)}">全部短评 ›</a></h2><div id="review-preview" class="review-line"><a href="comments.html?movieId=${encodeURIComponent(movie.id)}">查看全部短评，或登录发表自己的短评 ›</a></div></section>`;
-      const related = (await getLocalMovies()).filter((item) => item.id !== movie.id && item.mediaType === movie.mediaType);
+      $('#movie-content').innerHTML = `${demo ? note : ''}<h1 class="movie-title">${escapeHtml(movie.title)} <span>(${escapeHtml(movie.year)})</span></h1><div class="movie-summary">${poster(movie)}<div class="movie-facts">${facts.map(([key,value]) => `<div><b>${key}: </b>${escapeHtml(value)}</div>`).join('')}</div><div class="movie-score">豆瓣评分<div class="score-number">${movie.originalRating == null ? '—' : escapeHtml(movie.originalRating.toFixed(1))}</div><div class="score-stars">★★★★★</div><small>原站评分快照，仅供页面展示</small></div></div><div class="movie-actions"><button data-status="WANT" aria-pressed="false" type="button">想看</button><button data-status="WATCHED" aria-pressed="false" type="button">看过</button><span class="action-status" id="movie-status" role="status">尚未标记</span></div><section class="movie-section"><h2>${escapeHtml(movie.title)}的剧情简介 · · · · · ·</h2><p>${escapeHtml(movie.synopsis)}</p></section><section class="movie-section"><h2>演职员 · · · · · ·</h2>${movie.id === 6 ? '<img class="cast-strip" src="assets/posters/cast6.jpg" alt="导演及主演"><p>蓝鸿春　李思潼　王彦桐　吴少卿　郑润奇　王晓慧</p>' : escapeHtml(movie.director === '待补充' ? '暂无演职员资料' : movie.director)}</section><section class="movie-section"><h2>海报与剧照 · · · · · ·</h2><div class="gallery">${cover(movie)?'<button data-photo="'+cover(movie)+'"><img src="'+cover(movie)+'" alt="查看大海报"></button>':''}${movie.id===6?'<button data-photo="assets/posters/stills6.jpg"><img src="assets/posters/stills6.jpg" alt="查看电影剧照"></button>':''}${!cover(movie)?'暂无图片':''}</div></section><section class="movie-section"><h2>喜欢这部电影的人也喜欢 · · · · · ·</h2><div id="movie-recommendations" class="poster-grid"></div></section><section class="movie-section"><h2>${escapeHtml(movie.title)}的短评 · · · · · · <a href="comments.html?movieId=${encodeURIComponent(movie.id)}">全部短评 ›</a></h2><div id="review-preview" class="review-line"><a href="comments.html?movieId=${encodeURIComponent(movie.id)}">查看全部短评，或登录发表自己的短评 ›</a></div></section>`;
+      document.querySelectorAll('[data-photo]').forEach(button => button.onclick = () => {
+        const box = MovieDialogs.dialog(movie.title);
+        const image = document.createElement('img');
+        image.src = button.dataset.photo;
+        image.alt = movie.title;
+        image.className = 'large-photo';
+        box.querySelector('section').append(image);
+      });
+      const related = (await getLocalMovies()).filter(item => item.id !== movie.id && item.mediaType === movie.mediaType).sort((a,b) => b.genres.filter(g=>movie.genres.includes(g)).length - a.genres.filter(g=>movie.genres.includes(g)).length);
       $('#related-movies').innerHTML = related.slice(0,8).map((item) => card(item)).join('');
       $('#movie-recommendations').innerHTML = related.slice(0,5).map((item) => card(item)).join('');
       const actions = $('.movie-actions');
@@ -182,19 +207,28 @@
     const tabs = document.querySelectorAll('[data-login-tab]');
     tabs.forEach((tab) => tab.addEventListener('click', () => {
       mode = tab.dataset.loginTab;
+      $('#get-code').hidden = mode !== 'sms';
+      $('#password').value = '';
       tabs.forEach((item) => item.classList.toggle('active', item === tab));
-      $('#username-label').textContent = mode === 'sms' ? '手机号' : '用户名';
+      $('#username-label').textContent = mode === 'sms' ? '演示账号' : '用户名';
       $('#password-label').textContent = mode === 'sms' ? '验证码' : '密码';
-      $('#username').placeholder = mode === 'sms' ? '手机号（暂不支持短信发送）' : '演示账号用户名';
+      $('#username').placeholder = mode === 'sms' ? 'demo1、demo2 或 demo3' : '演示账号用户名';
       $('#password').placeholder = mode === 'sms' ? '验证码' : '密码';
       $('#password').type = mode === 'sms' ? 'text' : 'password';
-      $('#login-hint').textContent = mode === 'sms' ? '课程演示请使用密码登录。' : '演示账号 demo1、demo2 或 demo3，密码均为 demo123。';
+      $('#login-hint').textContent = mode === 'sms' ? '用组内演示账号领取本地验证码。' : '演示账号 demo1、demo2 或 demo3，密码均为 demo123。';
       $('#login-feedback').textContent = '';
     }));
+    $('#get-code').onclick = async () => {
+      try {
+        const result = await requestJson('/api/session/demo-code',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({username:$('#username').value.trim()})});
+        $('#login-feedback').textContent = '本地模拟短信：' + result.code + '（两分钟内有效）';
+      } catch(error) { $('#login-feedback').textContent=error.message; }
+    };
     $('#login-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const feedback = $('#login-feedback');
-      if (mode === 'sms') { feedback.textContent = '短信登录未接入，请切换密码登录。'; return; }
+
       const username = $('#username').value.trim();
       const password = $('#password').value;
       if (!username || !password) { feedback.textContent = '请输入用户名和密码。'; return; }
@@ -202,11 +236,13 @@
       submit.disabled = true;
       feedback.textContent = '正在登录…';
       try {
-        const data = await requestJson('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+        const answer = await MovieDialogs.verify();
+        if (!answer) { feedback.textContent = '验证已取消。'; return; }
+        const data = await requestJson('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,...answer,mode:mode === 'sms' ? 'demo-code' : 'password'})});
         if (!data?.user) throw new Error('登录返回数据不完整。');
         const next = new URLSearchParams(location.search).get('next');
-        location.href = next && /^(index|showing|tv|chart|movie|top250|explore|search|comments)\.html(?:\?|$)/.test(next) ? next : 'index.html';
-      } catch (error) { feedback.textContent = error.status === 401 ? '用户名或密码不正确。' : '登录暂时不可用，请稍后重试。'; }
+        location.href = next && /^(collection|index|showing|tv|chart|movie|top250|explore|search|comments)\.html(?:\?|$)/.test(next) ? next : 'index.html';
+      } catch (error) { feedback.textContent = error.status === 401 ? '账号、密码或验证码不正确。' : error.message; }
       finally { submit.disabled = false; }
     });
   }

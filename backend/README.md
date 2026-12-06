@@ -43,7 +43,8 @@ Movie 包含 `id`、`title`、`originalTitle`、`year`、`region`、`genres`、`
 
 | 请求 | 行为 |
 | --- | --- |
-| `POST /api/session` | 接收 `{username,password}`，返回 `{user:{id,displayName}}` 并创建 Cookie 会话。 |
+| `GET /api/session/challenge` | 在当前会话中生成新的图形顺序题，答案在两分钟内有效，一次提交后失效。 |
+| `POST /api/session` | 接收 `{username,password,challengeId,selection,mode}`，返回 `{user:{id,displayName}}` 并创建 Cookie 会话。 |
 | `GET /api/session`、`DELETE /api/session` | 查询当前用户、退出。 |
 | `GET /api/movies/{id}/status`、`PUT /api/movies/{id}/status` | 当前账号的观影状态。PUT 接收 `{status}`，值为 WANT、WATCHED 或 null。 |
 | `GET /api/movies/{id}/reviews` | 公开短评列表，支持 page、size 和星级分组。登录后可用 `mine=true` 查看本人短评。 |

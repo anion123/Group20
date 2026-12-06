@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice(assignableTypes = {MovieController.class, SessionController.class, MovieActivityController.class})
+@RestControllerAdvice(assignableTypes = {CinemaController.class, MovieController.class, SessionController.class, MovieActivityController.class})
 class MovieErrors {
     record ApiError(String error, String message) {}
 

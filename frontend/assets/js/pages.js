@@ -26,13 +26,28 @@
     const films=(await getLocalMovies()).filter((m)=>m.mediaType==='movie');
     const now=films.filter((m)=>m.releaseStatus==='showing');
     const soon=films.filter((m)=>m.releaseStatus==='upcoming');
-    let count=15;
-    const ticket=(m,upcoming=false)=>`<article class="poster-card">${poster(m)}<a class="poster-title" href="${movieUrl(m)}">${escapeHtml(m.title)}</a><div class="poster-meta">${upcoming ? '即将上映' : m.originalRating==null?'暂无评分':`★★★★★ ${Number(m.originalRating).toFixed(1)}`}</div><button type="button" class="poster-action ticket-action" data-id="${m.id}">选座购票</button></article>`;
+    let count=10;
+    const ticket=(m,upcoming=false)=>`<article class="poster-card">${poster(m)}<a class="poster-title" href="${movieUrl(m)}">${escapeHtml(m.title)}</a><div class="poster-meta">${upcoming ? '即将上映' : m.originalRating==null?'暂无评分':`★★★★★ ${Number(m.originalRating).toFixed(1)}`}</div>${upcoming ? '<a class="poster-action" href="'+movieUrl(m)+'">影片详情</a>' : `<button type="button" class="poster-action ticket-action" data-id="${m.id}">选座购票</button>`}</article>`;
     const draw=()=>{$('#now-showing').innerHTML=now.slice(0,count).map((m)=>ticket(m)).join(''); $('#show-all-showing').hidden=count>=now.length;};
-    draw();$('#coming-soon').innerHTML=soon.map((m)=>ticket(m,true)).join('');
+    const focusFilm = now.find(m=>String(m.id)===new URLSearchParams(location.search).get("film"));
+    if(focusFilm) count=now.length;
+    draw();
+    if(focusFilm) requestAnimationFrame(()=>document.querySelector('.ticket-action[data-id="'+focusFilm.id+'"]')?.focus());
+    $('#coming-soon').innerHTML=soon.map((m)=>ticket(m,true)).join('');
     $('#show-all-showing').addEventListener('click',()=>{count=now.length;draw();});
-    $('#change-city').addEventListener('click',()=>{const city=prompt('输入演示城市名称','上海');if(city?.trim()) $('.ticket-title').firstChild.textContent=`电影票 - ${city.trim()} `;});
-    document.addEventListener('click',(e)=>{if(e.target.matches('.ticket-action')) alert('课程演示版不接入真实购票服务。可点击海报查看电影详情。');});
+    const city = document.createElement('select');
+    city.setAttribute('aria-label','切换城市');
+    city.innerHTML = '<option>上海</option><option>北京</option><option>广州</option>';
+    city.value = sessionStorage.getItem('cinema-city') || '上海';
+    const showCity = () => { $('.ticket-title').firstChild.textContent = '电影票 - ' + city.value + ' '; };
+    city.onchange = () => { sessionStorage.setItem('cinema-city', city.value); showCity(); };
+    $('#change-city').replaceWith(city); showCity();
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('.ticket-action');
+      if (!button) return;
+      const movie = films.find(item => item.id === Number(button.dataset.id));
+      try { await MovieDialogs.tickets(movie,city.value); } catch(error) { alert(error.message); }
+    });
   }
 
   const markButtons = (id) => ['WANT','WATCHED'].map((status) =>
@@ -149,7 +164,7 @@
     unwatched.addEventListener('change', () => draw());
     more.addEventListener('click', () => draw(true));
     if (isTv) {
-      $('#tv-groups').innerHTML=['米饭大电视','美剧 fans','日剧 fans','看日剧','BBC','电影爱看','日本电影','TVB'].map((t,i)=>`<a class="group-item" href="tv.html"><div class="group-icon">${['☕','▣','映','剧','BBC','✦','花','TV'][i]}</div>${escapeHtml(t)}</a>`).join('');
+      $('#tv-groups').innerHTML=['米饭大电视','美剧 fans','日剧 fans','看日剧','BBC','电影爱看','日本电影','TVB'].map((t,i)=>`<a class="group-item" href="https://www.douban.com/group/search?q=${encodeURIComponent(t)}" target="_blank" rel="noopener"><div class="group-icon">${['☕','▣','映','剧','BBC','✦','花','TV'][i]}</div>${escapeHtml(t)}</a>`).join('');
     }
     draw();
   }
@@ -228,12 +243,12 @@
     $('#comments-movie-card').innerHTML = '<div class="comment-side-movie">' + poster(movie) + '<div><a href="' +
       movieUrl(movie) + '">' + escapeHtml(movie.title) + '</a><p>导演: ' + escapeHtml(movie.director) +
       '<br>类型: ' + escapeHtml(movie.genres.join(' / ')) + '<br>地区: ' + escapeHtml(movie.region) + '</p></div></div>';
-    let order = 'latest', stars = 0, current = 1, revision = 0, items = [];
+    let order = 'hot', stars = 0, current = 1, revision = 0, items = [];
 
     async function draw() {
       const request = ++revision;
       try {
-        const params = new URLSearchParams({page:current,size:25,stars,mine:order === 'mine'});
+        const params = new URLSearchParams({page:current,size:25,stars,order,mine:order === 'mine'});
         const data = await requestJson(path + '/reviews?' + params);
         if (request !== revision) return;
         if (!data.items.length && data.total && current > 1) {
@@ -244,6 +259,27 @@
         items = data.items;
         $('#comments-count').textContent = '短评（' + data.total + '）';
         list.innerHTML = items.map((review) => `<article class="comment-row"><div class="avatar">${escapeHtml(review.author[0] || "影")}</div><div class="comment-body"><div class="meta"><strong>${escapeHtml(review.author)}</strong><span class="rating" aria-label="${review.stars} 星">${"★".repeat(review.stars)}</span><time datetime="${escapeHtml(review.createdAt)}">${escapeHtml(new Date(review.createdAt).toLocaleString("zh-CN"))}</time></div><p>${escapeHtml(review.content)}</p>${account?.id === review.userId ? `<div class="comment-actions"><button data-edit="${review.id}">修改</button><button data-delete="${review.id}">删除</button></div>` : ""}</div></article>`).join('') || empty('当前条件下没有短评。');
+        list.querySelectorAll('.comment-row').forEach(async (row, index) => {
+          const review = items[index];
+          const url = '/api/reviews/' + review.id + '/useful';
+          const button = document.createElement('button');
+          button.className = 'vote-button';
+          const display = vote => {
+            button.textContent = vote.total + ' 有用';
+            button.setAttribute('aria-pressed', vote.mine);
+          };
+          try {
+            display(await requestJson(url));
+            row.querySelector('.comment-body').append(button);
+            button.onclick = async () => {
+              if (!account) return G.loginHere();
+              button.disabled = true;
+              try { display(await requestJson(url,{method:button.getAttribute('aria-pressed')==='true'?'DELETE':'PUT'})); }
+              catch(error) { alert(error.message); }
+              finally { button.disabled=false; }
+            };
+          } catch(error) { console.warn(error.message); }
+        });
         pages($('#comments-pagination'),current,data.total,(next) => { current = next; draw(); });
       } catch (error) {
         if (request === revision) listingError(list,error);

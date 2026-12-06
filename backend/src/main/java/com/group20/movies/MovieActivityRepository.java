@@ -46,7 +46,7 @@ class MovieActivityRepository {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public ReviewPage reviews(int movieId, int page, int size, int stars, Integer userId) {
+    public ReviewPage reviews(int movieId, int page, int size, int stars, Integer userId, boolean popular) {
         String from = REVIEW_FROM + switch (stars) {
             case 1 -> " AND r.stars <= 2";
             case 3 -> " AND r.stars = 3";
@@ -66,7 +66,8 @@ class MovieActivityRepository {
         }
         params.add(size);
         params.add(offset);
-        var items = jdbc.sql("SELECT r.*, u.display_name" + from + " ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?")
+        String order = popular ? "(SELECT COUNT(*) FROM review_vote v WHERE v.review_id=r.id) DESC, " : "";
+        var items = jdbc.sql("SELECT r.*, u.display_name" + from + " ORDER BY " + order + "r.created_at DESC, r.id DESC LIMIT ? OFFSET ?")
                 .params(params).query(REVIEW).list();
         return new ReviewPage(items, page, size, total);
     }
