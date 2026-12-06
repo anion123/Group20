@@ -40,7 +40,7 @@ class MovieController {
         if (page < 1 || size < 1 || size > 250) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page 从 1 开始，size 必须在 1 到 250 之间。");
         }
-        if (!SORTS.contains(sort) || !(chart.isEmpty() || chart.equals("new"))) {
+        if (!SORTS.contains(sort) || !Set.of("", "new", "top250").contains(chart)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的 sort 或 chart。");
         }
         if (invalidRating(minRating) || invalidRating(maxRating)

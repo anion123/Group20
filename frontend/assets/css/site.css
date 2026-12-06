@@ -47,6 +47,24 @@ body[data-page=home] .side-promo {background-image:url('../posters/home-ad.jpg')
 .seats .selected {outline:2px solid #328957;}
 .screen {text-align:center;border-top:4px solid #c8ccca;color:#777;margin-top:16px;}
 .confirm,.reset {border:1px solid #a7c7ac;background:#eff7ed;border-radius:3px;padding:6px 13px;}
-.vote-button {border:0;color:#3377aa;background:#f2f6f7;}
-.vote-button[aria-pressed=true] {color:green;}
+.comment-body { flex: 1; min-width: 0; }
+.comment-body .meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.comment-body .vote-button { order: 1; margin-left: auto; float: none; color: #3377aa; background: none; border: 0; box-shadow: none; }
+.comment-body .vote-button[aria-pressed=true] { color: #757575; background: none; border: 0; box-shadow: none; }
+.chart-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chart-actions button, .top-actions button { padding: 2px 7px; border: 1px solid #b9c5ca; border-radius: 3px; background: #fff; color: #28608a; }
+.chart-actions button[aria-pressed=true], .top-actions button[aria-pressed=true] { background: #e5f4e9; color: #236441; }
+.top-toolbar { position: relative; align-items: center; flex-wrap: wrap; }
+.feature-layout { grid-template-columns: minmax(0,1fr); }
+.feature-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-bottom: 10px; }
+.feature-grid { margin: 16px 0 25px; }
+.feature-review { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid #ddd; }
+.feature-review .poster-art { height: 106px; }
+.feature-review h2 { font-size: 16px; }
+.annual-stats { display: flex; flex-wrap: wrap; gap: 14px; }
+.annual-stats > div { min-width: 115px; padding: 14px; border-left: 3px solid #688f80; background: #f0f5f3; }
+.annual-stats dd { margin: 0; font-size: 24px; }
+.catalog-credits { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-left: 20px; }
 @media(max-width:800px){.chart-layout .side-column{display:block}.filter-extra{margin:0 0 14px}.global-links{overflow:hidden}.global-inner{overflow:hidden}}
+.list-error { grid-column: 1 / -1; }
+.list-error button { padding: 4px 12px; color: #3377aa; background: #fff; border: 1px solid #b9c5ca; border-radius: 3px; cursor: pointer; }

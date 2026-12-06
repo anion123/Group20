@@ -52,18 +52,37 @@ const MovieDialogs = (() => {
     const slot = body.querySelector('select'), grid = body.querySelector('.seats');
     const confirm = body.querySelector('.confirm'), message = body.querySelector('[role=status]');
     const path = '/api/shows/' + movie.id + '/seats';
-    let selected, revision = 0;
-    async function draw() {
+    let selected, revision = 0, snapshot = '', saving = false;
+    async function draw(background = false) {
       const version = ++revision;
-      selected = null; confirm.disabled = true; grid.replaceChildren();
+      const currentSlot = slot.value;
+      if (!background) {
+        selected = null;
+        confirm.disabled = true;
+        grid.replaceChildren();
+      }
       try {
-        const seats = await requestJson(path + '?' + new URLSearchParams({city,slot:slot.value}));
-        if (version !== revision) return;
+        const seats = await requestJson(path + '?' + new URLSearchParams({city,slot:currentSlot}), {cache:'no-store'});
+        if (version !== revision || !box.open) return;
+        const bySeat = new Map(seats.map(seat => [seat.seat, seat]));
+        const updated = JSON.stringify([currentSlot, seats.slice().sort((a,b) => a.seat-b.seat)]);
+        if (background && snapshot === updated) return;
+        snapshot = updated;
+        if (selected) {
+          const previous = bySeat.get(selected.n);
+          if ((!selected.mine && previous) || (selected.mine && !previous?.mine)) {
+            selected = null;
+            confirm.disabled = true;
+            message.textContent = '座位状态已变化，请重新选择。';
+          }
+        }
+        grid.replaceChildren();
         for (let n = 1; n <= 24; n++) {
-          const seat = seats.find(s => s.seat === n), b = document.createElement('button');
+          const seat = bySeat.get(n), b = document.createElement('button');
           b.textContent = Math.ceil(n/6)+'排'+((n-1)%6+1)+'座';
           b.disabled = Boolean(seat && !seat.mine);
           if (seat?.mine) { b.className = 'mine'; b.title = '我的预订'; }
+          b.classList.toggle('selected', selected?.n === n);
           b.onclick = () => {
             grid.querySelector('.selected')?.classList.remove('selected');
             b.classList.add('selected'); selected = {n,mine:seat?.mine};
@@ -72,19 +91,38 @@ const MovieDialogs = (() => {
           };
           grid.append(b);
         }
-      } catch (error) { message.textContent = error.message; }
+      } catch (error) {
+        if (version === revision && !background) message.textContent = error.message;
+      }
     }
     slot.onchange = () => { message.textContent='请选择座位'; draw(); };
     confirm.onclick = async () => {
+      if (!selected || saving) return;
       const {n,mine} = selected;
+      saving = true;
+      revision++;
       confirm.disabled = true; slot.disabled = true; grid.inert = true;
       try {
         await requestJson(path+'/'+n+'?'+new URLSearchParams({city,slot:slot.value}),{method:mine?'DELETE':'PUT'});
         message.textContent = mine?'已取消预订':'已保存座位，绿色为你的预订';
       } catch (error) { message.textContent=error.message; }
-      finally { await draw(); slot.disabled=false; grid.inert=false; }
+      finally {
+        await draw();
+        saving = false;
+        slot.disabled = false;
+        grid.inert = false;
+      }
     };
     await draw();
+    const refresh = () => { if (box.open && !saving && !document.hidden) draw(true); };
+    const interval = window.setInterval(refresh, 2000);
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    box.addEventListener('close', () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    }, {once:true});
   }
   return {dialog,verify,tickets};
 })();

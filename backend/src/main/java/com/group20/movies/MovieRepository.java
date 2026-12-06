@@ -38,6 +38,8 @@ class MovieRepository {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public MoviePage findPage(MovieQuery query) {
         var conditions = new ArrayList<String>();
+        // Preserve records linked to older viewing activity while listing WALL·E only once.
+        conditions.add("id <> 211");
         var params = new ArrayList<Object>();
         if (!query.keyword().isEmpty()) {
             conditions.add("LOCATE(?, search_text) > 0");
@@ -59,7 +61,7 @@ class MovieRepository {
             conditions.add("original_rating <= ?");
             params.add(query.maxRating());
         }
-        if (query.sort().equals("rank")) {
+        if (query.sort().equals("rank") || query.chart().equals("top250")) {
             conditions.add("top_rank IS NOT NULL");
         }
         if (query.chart().equals("new")) {

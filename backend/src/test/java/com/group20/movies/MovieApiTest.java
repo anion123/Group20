@@ -32,14 +32,14 @@ class MovieApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.page").value(2))
                 .andExpect(jsonPath("$.items[0].id").value(2))
-                .andExpect(jsonPath("$.total").value(89));
+                .andExpect(jsonPath("$.total").value(88));
         http.perform(get("/api/movies").param("size", "250"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items.length()").value(89));
+                .andExpect(jsonPath("$.items.length()").value(88));
         http.perform(get("/api/movies").param("page", "2147483647"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isEmpty())
-                .andExpect(jsonPath("$.total").value(89));
+                .andExpect(jsonPath("$.total").value(88));
     }
 
     @Test
@@ -62,13 +62,20 @@ class MovieApiTest {
     void keepsRankAndNewChartSeparate() throws Exception {
         http.perform(get("/api/movies").param("sort", "rank").param("page", "2").param("size", "25"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].rank").value(26));
+                .andExpect(jsonPath("$.items[0].rank").value(27));
         http.perform(get("/api/movies").param("chart", "new").param("page", "2").param("size", "2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(10))
                 .andExpect(jsonPath("$.items[0].id").value(103))
                 .andExpect(jsonPath("$.items[0].newChartRank").value(3))
                 .andExpect(jsonPath("$.items[0].rank").value((Object) null));
+        http.perform(get("/api/movies").param("chart", "top250").param("sort", "year_desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(34))
+                .andExpect(jsonPath("$.items[0].rank").isNumber());
+        http.perform(get("/api/movies").param("genre", "动画").param("keyword", "机器人总动员"))
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value(203));
     }
 
     @Test
@@ -132,6 +139,10 @@ class MovieApiTest {
         var json = new tools.jackson.databind.json.JsonMapper();
         var review = http.perform(get("/api/movies/6/review").session(author))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        http.perform(get("/api/reviews"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].movieId").value(6))
+                .andExpect(jsonPath("$.items[0].content").value("测试四星短评。"));
         String route = "/api/movies/6/reviews/" + json.readTree(review).path("id").asLong();
         http.perform(put(route).session(other).contentType(MediaType.APPLICATION_JSON).content(input))
                 .andExpect(status().isForbidden())
@@ -154,6 +165,7 @@ class MovieApiTest {
         http.perform(put(route).session(b)).andExpect(status().isConflict());
         http.perform(delete(route).session(b)).andExpect(status().isNoContent());
         http.perform(get("/api/shows/231/seats?city=上海&slot=14:00").session(a))
+            .andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(jsonPath("$[0].mine").value(true));
         http.perform(delete(route).session(a)).andExpect(status().isNoContent());
         http.perform(put("/api/movies/1/status").session(a).contentType(MediaType.APPLICATION_JSON)

@@ -2,7 +2,7 @@
 (() => {
   const G = window.Group20;
   if (!G) return;
-  const {getLocalMovies,requestJson,escapeHtml,movieUrl,poster,card} = G;
+  const {getLocalMovies,requestJson,escapeHtml,movieUrl,poster,markButtons,bindMarks} = G;
   const page = document.body.dataset.page;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
@@ -12,10 +12,12 @@
   const empty=(message)=>`<div class="empty-state">${escapeHtml(message)}</div>`;
   function pages(container,current,total,update) {
     if (!container) return;
-    const count=Math.max(1,Math.ceil(total/25));
+    const count=Math.ceil(total/25);
     container.innerHTML='';
+    if (count <= 1) return;
     const button=(label,value,disabled=false,active=false)=>{
       const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.className=active?'active':'';
+      if (active) b.setAttribute('aria-current','page');
       b.addEventListener('click',()=>update(value));container.appendChild(b);
     };
     button('‹前页',current-1,current<=1);
@@ -50,46 +52,24 @@
     });
   }
 
-  const markButtons = (id) => ['WANT','WATCHED'].map((status) =>
-    '<button type="button" aria-pressed="false" data-status="' + status + '" data-id="' + id + '">' +
-    (status === 'WANT' ? '想看' : '看过') + '</button>').join('');
-
-  function bindMarks(container, onChange = () => {}) {
-    const statuses = new Map();
-    const markGroup = '.top-actions, .search-actions';
-    container.addEventListener('click', async (event) => {
-      const button = event.target.closest('[data-status]');
-      if (!button) return;
-      const group = button.closest(markGroup);
-      const id = button.dataset.id;
-      group.querySelectorAll('button').forEach((item) => { item.disabled = true; });
-      try {
-        const {status} = await G.markMovie(id, button.dataset.status);
-        statuses.set(id, status);
-        G.updateMarkButtons(group, status);
-        onChange();
-      } catch (error) {
-        if (error.status === 401) G.loginHere();
-        else alert(error.message);
-      } finally {
-        group.querySelectorAll('button').forEach((item) => { item.disabled = false; });
-      }
-    });
-    return async () => {
-      if (!(await G.currentUser())) return;
-      await Promise.all([...container.querySelectorAll(markGroup)].map(async (group) => {
-        const id = group.querySelector('button').dataset.id;
-        if (!statuses.has(id)) {
-          const {status} = await requestJson('/api/movies/' + encodeURIComponent(id) + '/status');
-          statuses.set(id, status);
-        }
-        G.updateMarkButtons(group, statuses.get(id));
-      }));
-    };
-  }
-
   const positivePage = (value) => /^[1-9]\d*$/.test(value || '') && Number(value) <= 2147483647 ? Number(value) : 1;
-  const listingError = (target, error) => { target.innerHTML = empty(error.message); };
+  function listingError(target, error, retry) {
+    const feedback = document.createElement('div');
+    feedback.className = 'error-box list-error';
+    feedback.setAttribute('role', 'alert');
+    const message = document.createElement('p');
+    message.textContent = !error.status ? '连接失败，请检查网络或本地服务。' :
+      error.status >= 500 ? '服务暂时无法加载数据。' : error.message;
+    feedback.append(message);
+    if (retry && (!error.status || error.status >= 500)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '重试';
+      button.addEventListener('click', () => { button.disabled = true; retry(); });
+      feedback.append(button);
+    }
+    target.replaceChildren(feedback);
+  }
 
   function explore(kind) {
     const isTv = kind === 'tv';
@@ -104,7 +84,15 @@
     const ratingFilter = $('#' + (isTv ? 'tv-rating-filter' : 'rating-filter'));
     const unwatched = $('#' + (isTv ? 'tv-unwatched' : 'unwatched-filter'));
     const playable = $('#' + (isTv ? 'tv-playable' : 'playable-filter'));
-    let sort = tabs.querySelector('.active')?.dataset.sort || 'all';
+    const sorts = [...tabs.querySelectorAll('[data-sort]')];
+    const defaultSort = tabs.querySelector('.active')?.dataset.sort || 'all';
+    let sort = sorts.some((button) => button.dataset.sort === query.get('sort')) ? query.get('sort') : defaultSort;
+    sorts.forEach((button) => button.classList.toggle('active', button.dataset.sort === sort));
+    ratingFilter.value = query.get('minRating') || '';
+    unwatched.checked = query.get('unwatched') === 'true';
+    playable.checked = query.get('playable') === 'true';
+    const appendFeedback = document.createElement('div');
+    more.before(appendFeedback);
     let current = 0;
     let revision = 0;
     filters.querySelectorAll('button').forEach((button) =>
@@ -113,6 +101,8 @@
     async function draw(append = false) {
       const request = ++revision;
       const next = append ? current + 1 : 1;
+      savePage({genre, region, sort: sort === defaultSort ? '' : sort, minRating: ratingFilter.value,
+        unwatched: unwatched.checked ? 'true' : '', playable: playable.checked ? 'true' : ''});
       const params = {mediaType:kind, page:next, size:20};
       if (region === '中国大陆' || region === '美国') params.regionGroup = region === '美国' ? 'western' : 'chinese';
       else if (region) params.region = region;
@@ -123,6 +113,7 @@
       if (sort === 'cold') params.sort = 'year_asc';
       if (playable.checked) params.playable = true;
       if (unwatched.checked) params.unwatched = true;
+      appendFeedback.replaceChildren();
       more.disabled = true;
       if (!append) results.innerHTML = empty('正在加载…');
       try {
@@ -136,8 +127,8 @@
       } catch (error) {
         if (request !== revision) return;
         if (error.status === 401) { G.loginHere(); return; }
-        if (append) alert(error.message);
-        else listingError(results, error);
+        more.hidden = true;
+        listingError(append ? appendFeedback : results, error, () => draw(append));
       } finally {
         if (request === revision) more.disabled = false;
       }
@@ -156,7 +147,6 @@
       if (isTv) genre = button.dataset.genre;
       else region = button.dataset.region;
       filters.querySelectorAll('button').forEach((item) => item.classList.toggle('active', item === button));
-      savePage({genre,region});
       draw();
     });
     ratingFilter.addEventListener('change', () => draw());
@@ -169,8 +159,14 @@
     draw();
   }
 
-  function movieResults({container, pagination, params, render, noResults, unwatched}) {
-    let current = positivePage(new URLSearchParams(location.search).get('page'));
+  function movieResults({container, pagination, params, render, noResults, unwatched, sortControl}) {
+    const query = new URLSearchParams(location.search);
+    let current = positivePage(query.get('page'));
+    if (query.has('page') && query.get('page') !== String(current)) savePage({page:current});
+    if (unwatched) unwatched.checked = query.get('unwatched') === 'true';
+    if (sortControl && [...sortControl.options].some(option => option.value === query.get('sort'))) {
+      sortControl.value = query.get('sort');
+    }
     let revision = 0;
     const restoreMarks = bindMarks(container, () => { if (unwatched?.checked) draw(); });
     async function draw() {
@@ -178,8 +174,16 @@
       try {
         const filters = new URLSearchParams({...params, page:current, size:25});
         if (unwatched?.checked) filters.set('unwatched', 'true');
+        if (sortControl) filters.set('sort', sortControl.value);
         const data = await requestJson('/api/movies?' + filters);
         if (request !== revision) return;
+        const lastPage = Math.max(1, Math.ceil(data.total / 25));
+        if (current > lastPage) {
+          current = lastPage;
+          savePage({page:current});
+          draw();
+          return;
+        }
         container.innerHTML = data.items.map(render).join('') || empty(noResults);
         pages(pagination,current,data.total,(next) => {
           current = next;
@@ -190,12 +194,18 @@
       } catch (error) {
         if (request !== revision) return;
         if (error.status === 401) { G.loginHere(); return; }
-        listingError(container,error);
+        pagination.replaceChildren();
+        listingError(container,error,draw);
       }
     }
+    sortControl?.addEventListener('change', () => {
+      current = 1;
+      savePage({page:1, sort:sortControl.value});
+      draw();
+    });
     unwatched?.addEventListener('change', () => {
       current = 1;
-      savePage({page:1});
+      savePage({page:1,unwatched:unwatched.checked ? 'true' : ''});
       draw();
     });
     draw();
@@ -203,7 +213,7 @@
 
   function top250() {
     movieResults({
-      container:$('#top-list'), pagination:$('#top-pagination'), params:{sort:'rank'},
+      container:$('#top-list'), pagination:$('#top-pagination'), params:{chart:'top250'}, sortControl:$('#top-sort'),
       unwatched:$('#top-unwatched'), noResults:'当前页没有电影。',
       render:(m) => `<article class="top-item"><span class="top-rank">${m.rank}</span>${poster(m)}<div class="top-content"><a href="${movieUrl(m)}">${escapeHtml(m.title)}${m.originalTitle ? ` / ${escapeHtml(m.originalTitle)}` : ""}</a><p>导演: ${escapeHtml(m.director)} / ${m.year} / ${escapeHtml(m.region)} / ${escapeHtml(m.genres.join(" "))}</p>${rating(m)} <small>（本地演示评分）</small><p>${escapeHtml(m.synopsis)}</p><div class="top-actions">${markButtons(m.id)}</div></div></article>`
     });
@@ -220,23 +230,29 @@
     $('#related-searches').innerHTML = '<div class="related-item"><a href="explore.html">› 浏览更多电影</a></div>';
     movieResults({
       container:$('#search-results'), pagination:$('#search-pagination'), params:{keyword:query},
-      noResults:'当前页没有相关条目，请尝试其他关键词或页码。',
+      noResults:'没有找到相关条目，请尝试其他关键词。',
       render:(m) => `<article class="search-item">${poster(m)}<div><h2><a href="${movieUrl(m)}">${escapeHtml(m.title)} (${m.year})</a></h2>${rating(m)}<p>${escapeHtml(m.region)} / ${escapeHtml(m.genres.join(" / "))} / ${escapeHtml(m.originalTitle)}</p><p>${escapeHtml(m.director)}</p><div class="search-actions">${markButtons(m.id)}</div></div></article>`
     });
+  }
+
+  function announceReviewChange(id) {
+    try { localStorage.setItem('group20-review-changed', id + ':' + Date.now()); } catch (_) { /* periodic refresh still applies */ }
   }
 
   async function comments() {
     const movieId = new URLSearchParams(location.search).get('movieId') || '6';
     const path = '/api/movies/' + encodeURIComponent(movieId);
     const list = $('#comments-list');
+    const write = $('#write-review');
+    write.disabled = true;
     let movie, account;
     try {
       [movie,account] = await Promise.all([requestJson(path),G.currentUser()]);
     } catch (error) {
-      listingError(list,error);
-      $('#write-review').disabled = true;
+      listingError(list,error,comments);
       return;
     }
+    write.disabled = false;
     document.title = movie.title + ' 短评 · 豆瓣电影';
     $('#comments-title').textContent = movie.title + ' 短评';
     $('#comments-back').href = movieUrl(movie);
@@ -251,8 +267,9 @@
         const params = new URLSearchParams({page:current,size:25,stars,order,mine:order === 'mine'});
         const data = await requestJson(path + '/reviews?' + params);
         if (request !== revision) return;
-        if (!data.items.length && data.total && current > 1) {
-          current = Math.ceil(data.total / 25);
+        const lastPage = Math.max(1, Math.ceil(data.total / 25));
+        if (current > lastPage) {
+          current = lastPage;
           draw();
           return;
         }
@@ -265,12 +282,13 @@
           const button = document.createElement('button');
           button.className = 'vote-button';
           const display = vote => {
-            button.textContent = vote.total + ' 有用';
+            button.textContent = vote.mine ? '已投票' : vote.total + ' 有用';
+            button.title = vote.mine ? '撤回有用投票（当前 ' + vote.total + ' 票）' : '标记有用';
             button.setAttribute('aria-pressed', vote.mine);
           };
           try {
             display(await requestJson(url));
-            row.querySelector('.comment-body').append(button);
+            row.querySelector('.meta').append(button);
             button.onclick = async () => {
               if (!account) return G.loginHere();
               button.disabled = true;
@@ -282,7 +300,10 @@
         });
         pages($('#comments-pagination'),current,data.total,(next) => { current = next; draw(); });
       } catch (error) {
-        if (request === revision) listingError(list,error);
+        if (request === revision) {
+          $('#comments-pagination').replaceChildren();
+          listingError(list,error,draw);
+        }
       }
     }
 
@@ -302,6 +323,7 @@
             body:JSON.stringify({stars:Number(form.elements.stars.value),content:form.elements.content.value.trim()})
           });
           target.innerHTML = '';
+          announceReviewChange(movieId);
           current = 1;
           draw();
         } catch (error) {
@@ -347,6 +369,7 @@
       try {
         await requestJson(path + '/reviews/' + encodeURIComponent(button.dataset.delete), {method:'DELETE'});
         $('#review-form-container').innerHTML = '';
+        announceReviewChange(movieId);
         draw();
       } catch (error) {
         if (error.status === 401) G.loginHere();

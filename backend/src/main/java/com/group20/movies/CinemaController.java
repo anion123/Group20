@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,11 +35,12 @@ class CinemaController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请选择有效场次");
     }
     @GetMapping("/shows/{id}/seats")
-    List<Seat> seats(@PathVariable int id,@RequestParam String city,@RequestParam String slot,HttpServletRequest request) {
+    ResponseEntity<List<Seat>> seats(@PathVariable int id,@RequestParam String city,@RequestParam String slot,HttpServletRequest request) {
         checkShow(id,city,slot);
         int uid = SessionController.requireUser(request).id();
-        return jdbc.sql("SELECT seat,user_id FROM reservation WHERE movie_id=? AND city=? AND slot=?")
+        var seats = jdbc.sql("SELECT seat,user_id FROM reservation WHERE movie_id=? AND city=? AND slot=?")
             .params(id,city,slot).query((row,n)->new Seat(row.getInt(1),row.getInt(2)==uid)).list();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(seats);
     }
     @RequestMapping(path="/shows/{id}/seats/{seat}",method={RequestMethod.PUT,RequestMethod.DELETE})
     @ResponseStatus(HttpStatus.NO_CONTENT)

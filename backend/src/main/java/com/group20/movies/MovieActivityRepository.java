@@ -17,7 +17,7 @@ class MovieActivityRepository {
                   String createdAt, String updatedAt) {}
     record ReviewPage(List<Review> items, int page, int size, long total) {}
 
-    private static final String REVIEW_FROM = " FROM review r JOIN app_user u ON u.id = r.user_id WHERE r.movie_id = ?";
+    private static final String REVIEW_FROM = " FROM review r JOIN app_user u ON u.id = r.user_id";
     private static final RowMapper<Review> REVIEW = (row, index) -> new Review(
             row.getLong("id"), row.getInt("movie_id"), row.getInt("user_id"), row.getString("display_name"),
             row.getInt("stars"), row.getString("content"),
@@ -46,15 +46,17 @@ class MovieActivityRepository {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    public ReviewPage reviews(int movieId, int page, int size, int stars, Integer userId, boolean popular) {
-        String from = REVIEW_FROM + switch (stars) {
+    public ReviewPage reviews(Integer movieId, int page, int size, int stars, Integer userId, boolean popular) {
+        String from = REVIEW_FROM + (movieId == null ? " WHERE r.movie_id <> 211" : " WHERE r.movie_id = ?") + switch (stars) {
             case 1 -> " AND r.stars <= 2";
             case 3 -> " AND r.stars = 3";
             case 5 -> " AND r.stars >= 4";
             default -> "";
         };
         List<Object> params = new ArrayList<>();
-        params.add(movieId);
+        if (movieId != null) {
+            params.add(movieId);
+        }
         if (userId != null) {
             from += " AND r.user_id = ?";
             params.add(userId);
@@ -73,7 +75,7 @@ class MovieActivityRepository {
     }
 
     Optional<Review> review(int movieId, int userId) {
-        return jdbc.sql("SELECT r.*, u.display_name" + REVIEW_FROM + " AND r.user_id = ?")
+        return jdbc.sql("SELECT r.*, u.display_name" + REVIEW_FROM + " WHERE r.movie_id = ? AND r.user_id = ?")
                 .params(movieId, userId).query(REVIEW).optional();
     }
 
