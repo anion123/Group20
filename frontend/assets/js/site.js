@@ -200,6 +200,7 @@
       director, synopsis, backdrop,
       cast: details.cast || [],
       source: details.source || '',
+      gallerySource: details.gallerySource || '',
       cover: cover(movie),
       still: movie.id === 6 ? 'assets/posters/stills6.jpg' : ''
     };
@@ -215,6 +216,7 @@
       const photo = (url, title) => `<button type="button" data-photo="${escapeHtml(url)}"><img src="${escapeHtml(url)}" alt="${title}"></button>`;
       const commentsUrl = `comments.html?movieId=${encodeURIComponent(movie.id)}`;
       const source = profile.source ? `<p><a href="${escapeHtml(profile.source)}" rel="noreferrer" target="_blank">查看片方或电影节资料 ↗</a></p>` : '';
+      const galleryLink = profile.gallerySource ? `<p><a href="${escapeHtml(profile.gallerySource)}" rel="noreferrer" target="_blank">查看官方发布的剧照 ↗</a></p>` : '';
       $('#movie-content').innerHTML = `${demo ? note : ''}
         <h1 class="movie-title">${escapeHtml(movie.title)} <span>(${escapeHtml(movie.year)})</span></h1>
         <div class="movie-summary">${poster(movie)}
@@ -232,7 +234,7 @@
         </section>
         <section class="movie-section"><h2>海报与剧照 · · · · · ·</h2>
           <div class="gallery">${profile.cover ? photo(profile.cover,'查看大海报') : ''}${profile.still ? photo(profile.still,'查看电影剧照') : ''}</div>
-          ${profile.still ? '' : '<p class="muted">暂无可离线查看的剧照。</p>'}${source}
+          ${profile.still ? '' : galleryLink || '<p class="muted">暂无可离线查看的剧照。</p>'}${profile.source === profile.gallerySource ? '' : source}
         </section>
         <section class="movie-section"><h2>喜欢这部电影的人也喜欢 · · · · · ·</h2><div id="movie-recommendations" class="poster-grid"></div></section>
         <section class="movie-section"><h2>${escapeHtml(movie.title)}的短评 · · · · · · <a id="review-count-link" href="${commentsUrl}">全部短评 ›</a></h2><div id="review-preview" class="review-line"></div></section>`;

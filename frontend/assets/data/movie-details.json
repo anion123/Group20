@@ -58,6 +58,17 @@
     "synopsis": "几个相隔数十年的故事彼此呼应，追索西班牙历史中被压抑的情感与身份。",
     "source": "https://www.festival-cannes.com/f/la-bola-negra/"
   },
+  "103": {
+    "director": "詹姆斯·瓦特金斯",
+    "cast": [
+      "汤姆·里斯·哈里斯",
+      "娜奥米·阿基",
+      "大卫·丹席克"
+    ],
+    "synopsis": "年轻演员马特在一次袭击中毁容。他求助于一种实验性疗法，面容虽然恢复，却逐渐分不清现实与幻觉，并走向复仇。",
+    "source": "https://www.dc.com/movies/clayface-2026",
+    "gallerySource": "https://www.dc.com/blog/2026-10-23/tom-rhys-harries-brings-humanity-to-clayface"
+  },
   "108": {
     "director": "滨口龙介",
     "cast": [
@@ -77,6 +88,16 @@
     ],
     "synopsis": "纪录片导演着手采访被裁员的工人。拍摄让生活处境迥异的两对夫妻相遇，也让原本隐而未见的阶层差异浮现。",
     "source": "https://www.netflix.com/tudum/articles/possible-love-cast-release-date-photos"
+  },
+  "110": {
+    "director": "罗泓轸",
+    "cast": [
+      "黄政民",
+      "赵寅成",
+      "郑浩妍"
+    ],
+    "synopsis": "山火切断了一个偏远村庄与外界的联系。两名警察守护村民，进山追踪来历不明生物的队伍却逐渐从猎手变成了猎物。",
+    "source": "https://www.festival-cannes.com/en/f/hope/"
   },
   "201": {
     "director": "罗伯托·贝尼尼",
@@ -344,15 +365,40 @@
     ],
     "synopsis": "一名商人被指控在密室里杀害情人。辩护顾问要求他重述经过，不同版本之间逐渐露出破绽。"
   },
+  "231": {
+    "director": "何念",
+    "cast": [
+      "姜武",
+      "杜光祎",
+      "顾鑫",
+      "范祎琳"
+    ],
+    "synopsis": "贵州山村发现一具身份不明的尸体。几户人家出于不同的缘由前来认领，一场追查逐渐揭开村里相互牵连的秘密。",
+    "source": "https://sh.people.com.cn/n2/2026/1105/c350122-41742977.html"
+  },
+  "234": {
+    "director": "伊丽莎白·柴·瓦沙瑞莉、金国威",
+    "cast": [
+      "吉姆·莫里森（出镜）"
+    ],
+    "synopsis": "纪录片跟随高山滑雪攀登者吉姆·莫里森，记录他尝试登上珠穆朗玛峰并从北壁滑下的过程。",
+    "source": "https://www.prnasia.com/story/552931-1.shtml"
+  },
   "235": {
     "director": "扎克·克雷格",
-    "cast": ["奥斯汀·艾布拉姆斯"],
+    "cast": [
+      "奥斯汀·艾布拉姆斯"
+    ],
     "synopsis": "一名运送医疗物资的快递员被突发的灾难困在城中，必须在一个漫长的夜晚设法活下来。",
     "source": "https://www.sony.com/en/SonyInfo/blog/2026/05/19/"
   },
   "242": {
     "director": "史蒂夫·考克斯、马修·沃克",
-    "cast": ["贾斯汀·弗莱彻（配音）", "约翰·斯帕克斯（配音）", "凯特·哈伯（配音）"],
+    "cast": [
+      "贾斯汀·弗莱彻（配音）",
+      "约翰·斯帕克斯（配音）",
+      "凯特·哈伯（配音）"
+    ],
     "synopsis": "万圣节前，农场主弄坏了羊群珍爱的南瓜地。肖恩想用实验来补救，附近的树林却出现了一只不知来历的怪兽。",
     "source": "https://www.aardman.com/latest-news/2026/march/watch-the-trailer-for-shaun-the-sheep-the-beast-of-mossy-bottom/"
   },
@@ -375,10 +421,56 @@
     ],
     "synopsis": "这条记录对应同一部影片的重映。故事讲述在客轮上长大、以钢琴演奏度过一生的音乐家。"
   },
+  "257": {
+    "director": "张晓波",
+    "cast": [
+      "肖战",
+      "倪大红",
+      "姜妍",
+      "史彭元"
+    ],
+    "synopsis": "医生刘铮亮回到家乡，在小城医院重新开始工作。急诊室里的忙碌和街坊邻里间的相处，也让他重新认识自己长大的地方。",
+    "source": "https://www.iq.com/wiki/zh_cn/album/iwpjbam1wx",
+    "gallerySource": "https://whlyj.sh.gov.cn/gbds/20261029/137b6ecb0e324b0aabd169789c6b61a4.html"
+  },
+  "258": {
+    "cast": [
+      "杨超越",
+      "董思成",
+      "孙宁"
+    ],
+    "synopsis": "郑雨承担着家庭的重担，陈砚周因失去兄长而封闭自己。两人在校园里原本互为对手，后来渐渐学会依靠彼此。",
+    "source": "https://www.mgtv.com/h/817372.html"
+  },
+  "261": {
+    "director": "秦榛",
+    "cast": [
+      "李昀锐",
+      "孟子义",
+      "全伊伦"
+    ],
+    "synopsis": "公主暮晚摇与出身寒门的言尚在时局动荡时结盟。两人一边应对朝局中的角力，一边为自己的理想争取机会。",
+    "source": "https://wetv.vip/zh-cn/play/eun194q2fs065xo"
+  },
+  "265": {
+    "director": "陈丹、黄颖湘",
+    "cast": [
+      "刘学义",
+      "谭松韵",
+      "牛骏峰"
+    ],
+    "synopsis": "沈家获罪后，幸存的沈嘉兰借许兰香的身份进入曾与自己有婚约的林府。她在林府做丫鬟，设法追查旧案并重新掌握自己的命运。",
+    "source": "https://wetv.vip/zh-cn/play/94jt6sxiwsjw5n6"
+  },
   "272": {
     "director": "亚当·兰道",
-    "cast": ["加里·奥德曼", "克里斯汀·斯科特·托马斯", "杰克·劳登"],
+    "cast": [
+      "加里·奥德曼",
+      "克里斯汀·斯科特·托马斯",
+      "杰克·劳登"
+    ],
     "synopsis": "戴安娜·塔弗纳卷入一场报复行动，斯劳屋的特工们被牵连，不得不四处躲避并寻找脱身之计。",
-    "source": "https://www.apple.com/tv-pr/news/2026/06/apple-tv-unveils-first-look-at-season-six-of-emmy-and-bafta-award-winning-espionage-drama-slow-horses-starring-academy-award-winner-sir-gary-oldman/"
+    "source": "https://www.apple.com/tv-pr/news/2026/06/apple-tv-unveils-first-look-at-season-six-of-emmy-and-bafta-award-winning-espionage-drama-slow-horses-starring-academy-award-winner-sir-gary-oldman/",
+    "gallerySource": "https://www.apple.com/tv-pr/news/2026/06/apple-tv-unveils-first-look-at-season-six-of-emmy-and-bafta-award-winning-espionage-drama-slow-horses-starring-academy-award-winner-sir-gary-oldman/"
   }
 }
