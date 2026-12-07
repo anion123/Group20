@@ -265,12 +265,12 @@
           const button = document.createElement('button');
           button.className = 'vote-button';
           const display = vote => {
-            button.textContent = vote.total + ' 有用';
+            button.textContent = vote.mine ? '已投票' : vote.total + ' 有用';
             button.setAttribute('aria-pressed', vote.mine);
           };
           try {
             display(await requestJson(url));
-            row.querySelector('.comment-body').append(button);
+            row.querySelector('.meta').append(button);
             button.onclick = async () => {
               if (!account) return G.loginHere();
               button.disabled = true;
@@ -301,6 +301,7 @@
             method:'PUT', headers:{'Content-Type':'application/json'},
             body:JSON.stringify({stars:Number(form.elements.stars.value),content:form.elements.content.value.trim()})
           });
+          localStorage.setItem('reviewsChanged',String(Date.now()));
           target.innerHTML = '';
           current = 1;
           draw();
@@ -346,6 +347,7 @@
       button.disabled = true;
       try {
         await requestJson(path + '/reviews/' + encodeURIComponent(button.dataset.delete), {method:'DELETE'});
+        localStorage.setItem('reviewsChanged',String(Date.now()));
         $('#review-form-container').innerHTML = '';
         draw();
       } catch (error) {

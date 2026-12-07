@@ -50,3 +50,5 @@ body[data-page=home] .side-promo {background-image:url('../posters/home-ad.jpg')
 .vote-button {border:0;color:#3377aa;background:#f2f6f7;}
 .vote-button[aria-pressed=true] {color:green;}
 @media(max-width:800px){.chart-layout .side-column{display:block}.filter-extra{margin:0 0 14px}.global-links{overflow:hidden}.global-inner{overflow:hidden}}
+
+.comment-body .meta .vote-button{margin-left:auto;white-space:nowrap;background:none;border:0}.comment-body .meta .vote-button[aria-pressed=true]{color:#999;background:none;border:0;box-shadow:none}.edition-row{padding:16px 0;border-bottom:1px solid #eee}.edition-row img{width:70px;vertical-align:middle;margin-right:18px}
